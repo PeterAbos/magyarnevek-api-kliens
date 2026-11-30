@@ -1,12 +1,12 @@
 // ---------------------------------------------------------------------------
 // API kliens a magyarnevek.hu nyilvános API-hoz.
-// Az azonosítókat a projekt gyökerében lévő .env fájlból olvassa (lásd .env.example).
+// Az azonosítókat (x-client-id, x-api-key) nem a böngésző küldi: a Vite proxy
+// (vite.config.js) teszi a kérésekhez a .env fájlból.
 // ---------------------------------------------------------------------------
-const BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/$/, '')
-const CLIENT_ID = import.meta.env.VITE_API_CLIENT_ID
-const API_KEY = import.meta.env.VITE_API_KEY
+const BASE = '/api/v1';
 
-export const isConfigured = Boolean(CLIENT_ID && API_KEY)
+// A hiányzó azonosítóra a proxy figyelmeztet a terminálban, a böngészőben nem ellenőrizhető.
+export const isConfigured = true
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -39,11 +39,7 @@ async function request(path, params) {
   let res
   try {
     res = await fetch(url, {
-      headers: {
-        Accept: 'application/json',
-        'x-client-id': CLIENT_ID ?? '',
-        'x-api-key': API_KEY ?? ''
-      }
+      headers: { Accept: 'application/json' }
     })
   } catch {
     throw new ApiError('Hálózati hiba: az API nem érhető el (kapcsolat vagy CORS).', 0)
